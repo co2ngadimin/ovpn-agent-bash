@@ -1,6 +1,11 @@
 #!/bin/bash
-# Skrip ini menggunakan path installer yang ditemukan secara dinamis.
-OPENVPN_INSTALL_SCRIPT="/root/ubuntu-22.04-lts-vpn-server.sh"
+# Path installer bisa di-set lewat env. Default: installer Angristan lama (menu angka).
+# shortcut: installer ubuntu-26.04 (subcommand `client`) dideteksi otomatis, cek pola "client add".
+OPENVPN_INSTALL_SCRIPT="${OPENVPN_INSTALL_SCRIPT:-/root/ubuntu-22.04-lts-vpn-server.sh}"
+
+is_cli_installer() {
+    grep -q 'client add' "$OPENVPN_INSTALL_SCRIPT" 2>/dev/null
+}
 
 create_client() {
     local username=$1
@@ -8,14 +13,25 @@ create_client() {
         echo "⛔ Please provide a username. Usage: $0 create <username>"
         exit 1
     fi
-    # Membuat user secara non-interaktif
-    printf "1\n%s\n1\n" "$username" | sudo "$OPENVPN_INSTALL_SCRIPT"
+    if is_cli_installer; then
+        sudo "$OPENVPN_INSTALL_SCRIPT" client add "$username" || exit 1
+    else
+        # Membuat user secara non-interaktif (installer lama)
+        printf "1\n%s\n1\n" "$username" | sudo "$OPENVPN_INSTALL_SCRIPT"
+    fi
     sleep 1
 }
 
 revoke_client() {
     local username="$1"
     if [ -z "$username" ]; then exit 1; fi
+
+    if is_cli_installer; then
+        # --force: lewati prompt konfirmasi (non-interaktif)
+        sudo "$OPENVPN_INSTALL_SCRIPT" client revoke "$username" --force || exit 1
+        sleep 1
+        return
+    fi
 
     # Membaca path index.txt secara dinamis dari file .env
     local index_path="$(grep -oP 'EASY_RSA_INDEX_PATH=\K.*' "/root/openvpn-agent/.env" | tr -d '\"')"
