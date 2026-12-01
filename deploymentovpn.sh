@@ -75,8 +75,10 @@ get_user_input() {
         *) DEFAULT_PROTOCOL="https://";;
     esac
     echo ""
-    read -p "🌐 Enter the Dashboard API address (e.g., vpn.clouddonut.net or 192.168.1.42): " DASHBOARD_HOST_RAW
-    DASHBOARD_HOST_RAW=${DASHBOARD_HOST_RAW:-vpn.clouddonut.net}
+    DASHBOARD_HOST_RAW=${DASHBOARD_HOST:-}
+    while [ -z "$DASHBOARD_HOST_RAW" ]; do
+        read -p "🌐 Enter the Dashboard API address (required, e.g., dashboard.example.com or 192.168.1.42): " DASHBOARD_HOST_RAW || exit 1
+    done
     if [[ "$DASHBOARD_HOST_RAW" =~ ^(http|https):// ]]; then
         PROTOCOL=$(echo "$DASHBOARD_HOST_RAW" | grep -oE '^(http|https)://')
         DASHBOARD_HOST_CLEAN=${DASHBOARD_HOST_RAW#*//}

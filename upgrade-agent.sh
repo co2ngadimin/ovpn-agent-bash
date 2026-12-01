@@ -6,7 +6,8 @@
 set -euo pipefail
 
 EXPECT_VERSION='AGENT_VERSION = "2.0.0-geo"'
-REPO_RAW="https://raw.githubusercontent.com/co2ngadimin/ovpn-agent-bash"
+# Override lewat env REPO_RAW (base URL raw repo milik instalasi ini). Ref wajib di-pin ke commit.
+REPO_RAW="${REPO_RAW:-https://raw.githubusercontent.com/co2ngadimin/ovpn-agent-bash}"
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 
